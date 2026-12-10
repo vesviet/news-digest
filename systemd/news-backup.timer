@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily backup of news bot state.db (03:30 Asia/Ho_Chi_Minh)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Ho_Chi_Minh
+Persistent=true
+RandomizedDelaySec=120
+Unit=news-backup.service
+
+[Install]
+WantedBy=timers.target

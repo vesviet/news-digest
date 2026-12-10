@@ -1,0 +1,11 @@
+[Unit]
+Description=News digest at 08:00 and 18:00 (Asia/Ho_Chi_Minh)
+
+[Timer]
+OnCalendar=*-*-* 08,18:00:00 Asia/Ho_Chi_Minh
+Persistent=false
+RandomizedDelaySec=60
+Unit=news-digest.service
+
+[Install]
+WantedBy=timers.target

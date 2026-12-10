@@ -1,0 +1,11 @@
+[Unit]
+Description=Notify about failed news job %i
+
+[Service]
+Type=oneshot
+User=agybot
+Group=agybot
+EnvironmentFile=/etc/news-bot.env
+NoNewPrivileges=yes
+PrivateTmp=yes
+ExecStart=/usr/bin/python3 /home/agybot/news/news_bot.py --notify "⚠️ Job %i bị lỗi trên homelab. Xem: journalctl -u %i"

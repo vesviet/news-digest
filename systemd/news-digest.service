@@ -1,0 +1,24 @@
+[Unit]
+Description=Security and AI news digest (agy)
+After=network-online.target
+Wants=network-online.target
+OnFailure=news-fail@%n.service
+
+[Service]
+Type=oneshot
+User=agybot
+Group=agybot
+WorkingDirectory=/home/agybot/news
+EnvironmentFile=/etc/news-bot.env
+Environment=PATH=/home/agybot/.local/bin:/usr/local/bin:/usr/bin:/bin
+MemoryMax=1G
+CPUQuota=150%
+TasksMax=256
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/agybot
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+TimeoutStartSec=600
+ExecStart=/usr/bin/flock -w 900 /home/agybot/news/.lock /usr/bin/python3 /home/agybot/news/news_bot.py --send

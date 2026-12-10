@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly KEV / critical advisory check
+
+[Timer]
+OnCalendar=*-*-* *:07:00
+Persistent=false
+RandomizedDelaySec=120
+Unit=news-alert.service
+
+[Install]
+WantedBy=timers.target

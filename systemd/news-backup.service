@@ -1,0 +1,14 @@
+[Unit]
+Description=Daily backup of news bot state.db
+
+[Service]
+Type=oneshot
+User=agybot
+Group=agybot
+Environment=HOME=/home/agybot
+MemoryMax=256M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/agybot
+ExecStart=/usr/bin/python3 /home/agybot/news/backup_state.py
