@@ -8,6 +8,7 @@ template when the LLM step fails or returns unknown URLs.
 """
 import argparse
 import email.utils
+import gzip
 import html
 import json
 import os
@@ -77,7 +78,10 @@ def log(msg: str) -> None:
 def http_get(url: str, timeout: int = 30, accept: str = "*/*") -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(6_000_000)
+        data = r.read(6_000_000)
+    if data[:2] == b"\x1f\x8b":  # some CDNs gzip without Accept-Encoding
+        data = gzip.decompress(data)
+    return data
 
 
 def strip_html(s: str, cap: int = 400) -> str:
