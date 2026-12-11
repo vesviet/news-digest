@@ -1,4 +1,4 @@
-﻿# news-digest
+# news-digest
 
 Security and AI news bot for a homelab. It collects advisories and news, removes what was already sent, and posts to Telegram. It runs from systemd timers on one Ubuntu host as user `agybot`.
 
@@ -30,6 +30,7 @@ Jobs share a `flock` on `news/.lock`, so they never overlap. A failed job runs `
 | GHSA high | GitHub Advisories `high` for composer, npm, go, pip, actions (kept only if they match the watchlist) | digest |
 | Repo advisories | n8n, vaultwarden, argo-cd, wg-easy, nginx-proxy-manager, nextcloud (max 3 per repo) | digest |
 | Security RSS | The Hacker News, Krebs on Security, NCSC UK, Ubuntu USN (watchlist only, generic kernels), Kubernetes CVE feed, AWS Security Bulletins | alert (dedupe only), digest |
+| Data breach RSS | Security Affairs, BleepingComputer, The Record, SecurityWeek, DataBreaches.net, Straits Times (Singapore). Only items stating 1 million or more records/people; big breaches from the general security feeds are moved here | alert, digest |
 | AI RSS | OpenAI, Hugging Face, Google AI, Google DeepMind | digest |
 | Enrichment | EPSS (FIRST.org), NVD CVSS | KEV items |
 
@@ -69,13 +70,15 @@ The log line `per-feed: name=count, ...` shows how many items each RSS feed retu
 ## Behaviour notes
 
 - `--alert` sends new KEV items and critical GHSA items that match the watchlist. It never calls the LLM.
-- The digest selects up to 8 KEV, 8 GHSA, 8 security items (max 4 from USN) and 3 AI items per source. The LLM output is accepted only if every URL comes from the collected data; otherwise a plain template is sent.
+- The digest selects up to 8 KEV, 4 data breaches, 8 GHSA, 8 security items (max 4 from USN) and 3 AI items per source. The LLM output is accepted only if every URL comes from the collected data; otherwise a plain template is sent.
 - Source health: each source's consecutive failures are stored in `source_health`. After 3 in a row one Telegram notice is sent per 24 hours; the counter resets on success. Dry runs do not update it.
 - The unauthenticated GitHub API limit is 60 requests per hour; a digest uses about 12.
 
 ## Rollback
 
 Restore the previous `news_bot.py` into `/home/agybot/news/` (owner `agybot`, mode 700). To restore state, copy a file from `backup/` over `state.db` while the timers are stopped.
+
+Breach stories are deduplicated across sources (2 shared distinctive title words) and remembered for 7 days in the story table of state.db. The 1M threshold relies on the number appearing in the feed title or content; articles without a figure are missed.
 
 ## Known gaps
 
